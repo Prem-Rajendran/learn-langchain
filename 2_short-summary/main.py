@@ -13,12 +13,12 @@ def check_api_key() -> None:
 
 
 def load_information() -> str:
-    with open("short-summary/information.txt", "r") as file:
+    with open("2_short-summary/information.txt", "r") as file:
         return file.read()
 
 
 def load_summary_template() -> str:
-    with open("short-summary/summary_template.txt", "r") as file:
+    with open("2_short-summary/summary_template.txt", "r") as file:
         return file.read()
 
 

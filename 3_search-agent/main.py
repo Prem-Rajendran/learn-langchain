@@ -4,7 +4,17 @@ from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from tavily import TavilyClient
+from langchain_tavily import TavilySearch
 import os
+from typing import List
+from pydantic import BaseModel, Field
+
+
+class Source(BaseModel):
+    """Schema for a source used by the agent"""
+
+    url: str = Field(description="The URL of the source")
+
 
 load_dotenv()
 tavily = TavilyClient()
@@ -36,7 +46,8 @@ def search(query: str) -> str:
 
 def get_agent():
     llm = ChatOpenAI(temperature=0, model="gpt-4o-mini")
-    tools = [search]
+    # tools = [search]
+    tools = [TavilySearch()]
     return create_agent(model=llm, tools=tools)
 
 
