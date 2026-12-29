@@ -1,9 +1,10 @@
-from dotenv import load_dotenv
-from tools import get_product_price, apply_discount, search_product
-from langsmith import traceable
-from langchain.chat_models import init_chat_model
-from langchain.messages import SystemMessage, HumanMessage, ToolMessage
 import os
+
+from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+from langchain.messages import HumanMessage, SystemMessage, ToolMessage
+from langsmith import traceable
+from tools import apply_discount, get_product_price, search_product
 
 PROJECT_NAME = "react-loop"
 ENABLE_TRACING = "false"

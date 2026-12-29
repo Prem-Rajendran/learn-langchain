@@ -1,5 +1,6 @@
-from dotenv import load_dotenv
 import os
+
+from dotenv import load_dotenv
 from pinecone import Pinecone, ServerlessSpec
 
 PINECONE_API_KEY_NAME = "PINECONE_API_KEY"

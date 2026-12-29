@@ -1,17 +1,18 @@
+import os
 from typing import List
+
 from dotenv import load_dotenv
 from langchain_core.documents import Document
-from langchain_pinecone import PineconeVectorStore
-from langchain_unstructured import UnstructuredLoader
-from langchain_text_splitters import CharacterTextSplitter
 from langchain_openai.embeddings import OpenAIEmbeddings
-
-import os
+from langchain_pinecone import PineconeVectorStore
+from langchain_text_splitters import CharacterTextSplitter
+from langchain_unstructured import UnstructuredLoader
 
 INDEX_NAME = "medium-blogs-embeddings-index"
 PROJECT_NAME = "RAG-GIST"
 ENABLE_TRACING = "false"
 OPENAI_API_KEY_NAME = "OPENAI_API_KEY"
+PINECONE_API_KEY_NAME = "PINECONE_API_KEY"
 
 load_dotenv()
 os.environ["LANGSMITH_PROJECT"] = PROJECT_NAME
@@ -20,9 +21,13 @@ os.environ["LANGSMITH_TRACING"] = ENABLE_TRACING
 
 def check_api_key() -> None:
     openai_api_key = os.getenv(OPENAI_API_KEY_NAME)
+    pinecone_api_key = os.getenv(PINECONE_API_KEY_NAME)
 
     if not openai_api_key:
         raise ValueError(f"{OPENAI_API_KEY_NAME} is not set")
+
+    if not pinecone_api_key:
+        raise ValueError(f"{PINECONE_API_KEY_NAME} is not set")
 
 
 def load() -> List[Document]:
