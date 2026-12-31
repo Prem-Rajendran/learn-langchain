@@ -1,5 +1,4 @@
 import os
-from multiprocessing import context
 from operator import itemgetter
 from typing import List
 
@@ -10,8 +9,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import (
     ChatPromptTemplate,
-    HumanMessagePromptTemplate,
-    SystemMessagePromptTemplate,
+    HumanMessagePromptTemplate
 )
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.vectorstores import VectorStoreRetriever
