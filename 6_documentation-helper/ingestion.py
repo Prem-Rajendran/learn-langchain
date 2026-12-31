@@ -2,41 +2,22 @@ import asyncio
 import os
 import re
 import ssl
-
-from typing import (
-    Any, 
-    Dict, 
-    List
-)
+from typing import Any, Dict, List
 
 import certifi
 import requests
-
-from dotenv import load_dotenv
 from create_index import (
+    PINECONE_API_KEY_NAME,
     PINECONE_INDEX_NAME,
-    PINECONE_API_KEY_NAME, 
-    check_pinecone_index
+    check_pinecone_index,
 )
-
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
-from langchain_tavily import (
-    TavilyCrawl, 
-    TavilyExtract, 
-    TavilyMap
-)
-
-from logger import (
-    Colors,
-    log_error, 
-    log_header, 
-    log_info, 
-    log_success,
-    log_warning
-)
+from langchain_tavily import TavilyCrawl, TavilyExtract, TavilyMap
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from logger import Colors, log_error, log_header, log_info, log_success, log_warning
 
 load_dotenv()
 
@@ -47,20 +28,27 @@ os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 
 LLMS_TXT_URL = "https://docs.langchain.com/llms.txt"
 
+
 def get_documentation_urls() -> List[str]:
     """Find every LangChain Python docs page through the site's llms.txt."""
     llms_txt = requests.get(LLMS_TXT_URL, timeout=30).text
-    python_line = next(line for line in llms_txt.splitlines() if "Build / Python" in line)
+    python_line = next(
+        line for line in llms_txt.splitlines() if "Build / Python" in line
+    )
     python_index = re.search(r"\((https://\S+?\.txt)\)", python_line).group(1)
     index = requests.get(python_index, timeout=30).text
     urls = re.findall(r"\((https://docs\.langchain\.com/\S+?\.md)\)", index)
     return [url for url in urls if "/oss/python/" in url]
 
+
 def chunk_urls(urls: List[str], chunk_size: int = 20) -> List[List[str]]:
     """Split the URLs into batches for TavilyExtract."""
     return [urls[i : i + chunk_size] for i in range(0, len(urls), chunk_size)]
 
-async def extract_batch(urls: List[str], batch_num: int, tavily_extract: TavilyExtract) -> List[Dict[str, Any]]:
+
+async def extract_batch(
+    urls: List[str], batch_num: int, tavily_extract: TavilyExtract
+) -> List[Dict[str, Any]]:
     """Extract one batch of URLs with TavilyExtract."""
     log_info(f"🔄 TavilyExtract: Processing batch {batch_num} with {len(urls)} URLs")
     response = await tavily_extract.ainvoke(input={"urls": urls})
@@ -68,10 +56,16 @@ async def extract_batch(urls: List[str], batch_num: int, tavily_extract: TavilyE
     log_success(f"TavilyExtract: Completed batch {batch_num} - {len(results)} pages")
     return results
 
-async def async_extract(url_batches: List[List[str]], tavily_extract: TavilyExtract) -> List[Document]:
+
+async def async_extract(
+    url_batches: List[List[str]], tavily_extract: TavilyExtract
+) -> List[Document]:
     """Extract all batches concurrently and turn each page into a LangChain Document."""
     log_header("DOCUMENT EXTRACTION PHASE")
-    tasks = [extract_batch(batch, i + 1, tavily_extract) for i, batch in enumerate(url_batches)]
+    tasks = [
+        extract_batch(batch, i + 1, tavily_extract)
+        for i, batch in enumerate(url_batches)
+    ]
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
     all_docs = []
@@ -92,7 +86,10 @@ async def async_extract(url_batches: List[List[str]], tavily_extract: TavilyExtr
     log_success(f"TavilyExtract: Extracted {len(all_docs)} documents")
     return all_docs
 
-async def index_documents_async(documents: List[Document], vectorstore: PineconeVectorStore, batch_size: int = 50):
+
+async def index_documents_async(
+    documents: List[Document], vectorstore: PineconeVectorStore, batch_size: int = 50
+):
     """Process documents in batches asynchronously."""
     log_header("VECTOR STORAGE PHASE")
     log_info(
@@ -137,9 +134,10 @@ async def index_documents_async(documents: List[Document], vectorstore: Pinecone
             f"VectorStore Indexing: Processed {successful}/{len(batches)} batches successfully"
         )
 
+
 def main():
     check_pinecone_index()
-    
+
     embeddings = OpenAIEmbeddings(
         model="text-embedding-3-small",
         show_progress_bar=False,
@@ -156,7 +154,10 @@ def main():
     async def run_ingestion_pipeline():
         log_header("DOCUMENTATION INGESTION PIPELINE")
 
-        log_info(f"📄 llms.txt: Reading the documentation index from {LLMS_TXT_URL}", Colors.PURPLE)
+        log_info(
+            f"📄 llms.txt: Reading the documentation index from {LLMS_TXT_URL}",
+            Colors.PURPLE,
+        )
         urls = get_documentation_urls()
         log_success(f"llms.txt: Found {len(urls)} documentation pages")
 
@@ -169,7 +170,9 @@ def main():
             f"✂️  Text Splitter: Processing {len(all_docs)} documents with 4000 chunk size and 200 overlap",
             Colors.YELLOW,
         )
-        text_splitter = RecursiveCharacterTextSplitter(chunk_size=4000, chunk_overlap=200)
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=4000, chunk_overlap=200
+        )
         splitted_docs = text_splitter.split_documents(all_docs)
         log_success(
             f"Text Splitter: Created {len(splitted_docs)} chunks from {len(all_docs)} documents"

@@ -1,11 +1,13 @@
 import asyncio
 
-async def do_stuff(duration:int, id:int):
+
+async def do_stuff(duration: int, id: int):
     print(f"Doing stuff - {id}")
     if id == 2:
         raise ValueError("Something went wrong")
     await asyncio.sleep(duration)
     print(f"Completed stuff - {id}")
+
 
 async def main():
     tasks: list[asyncio.Task[bytes]] = []
@@ -23,7 +25,7 @@ async def main():
 
     for result in results:
         print(f"Received results: {result}")
-        
+
 
 if __name__ == "__main__":
     asyncio.run(main())
