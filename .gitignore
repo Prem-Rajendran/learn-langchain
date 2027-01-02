@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.DS_Store
+learn-pydantic-ai/.vscode/settings.json
+learn-langchain/.vscode/settings.json
