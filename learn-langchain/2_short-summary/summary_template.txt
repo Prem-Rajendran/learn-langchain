@@ -1,0 +1,6 @@
+Given the information {information} about a person I want you to create:
+1. A Short Summary
+2. Give {facts_count} Interesting Facts About Them
+
+IMPORTANT:
+If you do not have the information required to come up with required facts, It is ok to say you are unable to find any facts, only able to find few facts but Do not make up any own facts.
